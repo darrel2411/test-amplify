@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>BCIT Shoes Frontend</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 2rem;
+        }
+
+        button {
+            margin-top: 0.5rem;
+        }
+
+        pre {
+            background: #111;
+            color: #eee;
+            padding: 1rem;
+            white-space: pre-wrap;
+        }
+
+        input {
+            margin: 0.25rem 0;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>BCIT Shoes</h1>
+
+    <section>
+        <h2>Inventory (GET /shoes)</h2>
+        <button id="loadShoesBtn">Load shoes</button>
+        <pre id="shoesOutput">Click "Load shoes"…</pre>
+    </section>
+
+    <section>
+        <h2>Order lookup (POST /order)</h2>
+        <label>
+            Order ID:
+            <input id="orderIdInput" placeholder="e.g. S1001" />
+        </label>
+        <button id="lookupBtn">Lookup order</button>
+        <pre id="orderOutput">Enter an orderId and click "Lookup order"…</pre>
+    </section>
+
+    <script>
+        // 🔴 REPLACE THIS with your real Invoke URL + stage
+        const API_BASE = "https://ccjbvelx2k.execute-api.us-west-2.amazonaws.com/prod";
+
+        const shoesOutput = document.getElementById("shoesOutput");
+        const orderOutput = document.getElementById("orderOutput");
+        const orderIdInput = document.getElementById("orderIdInput");
+
+        document.getElementById("loadShoesBtn").addEventListener("click", async () => {
+            shoesOutput.textContent = "Loading...";
+            try {
+                const res = await fetch(`${API_BASE}/shoes`);
+                const data = await res.json();
+                shoesOutput.textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                shoesOutput.textContent = "Error: " + err;
+            }
+        });
+
+        document.getElementById("lookupBtn").addEventListener("click", async () => {
+            const orderId = orderIdInput.value.trim();
+            if (!orderId) {
+                alert("Please enter an orderId");
+                return;
+            }
+
+            orderOutput.textContent = "Loading...";
+            try {
+                const res = await fetch(`${API_BASE}/order`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ orderId }),
+                });
+                const data = await res.json();
+                orderOutput.textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                orderOutput.textContent = "Error: " + err;
+            }
+        });
+    </script>
+</body>
+
+</html>
